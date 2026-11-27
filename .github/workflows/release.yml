@@ -25,7 +25,8 @@ jobs:
         run: |
           $name = "loopcast-${{ github.ref_name }}-windows-x64"
           New-Item -ItemType Directory $name | Out-Null
-          Copy-Item target/release/loopcast-tray.exe, target/release/loopcast.exe, README.md, LICENSE $name
+          # 只放托盘程序：普通用户用不到命令行版本，放两个 exe 容易弄混。
+          Copy-Item target/release/loopcast-tray.exe, README.md, LICENSE $name
           Compress-Archive -Path $name -DestinationPath "$name.zip"
       - name: 发布
         shell: pwsh

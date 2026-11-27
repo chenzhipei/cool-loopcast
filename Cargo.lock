@@ -723,7 +723,7 @@ checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
 name = "loopcast"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "loopcast-airplay",
  "loopcast-capture",
@@ -734,7 +734,7 @@ dependencies = [
 
 [[package]]
 name = "loopcast-airplay"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "loopcast-crypto",
  "loopcast-proto",
@@ -743,7 +743,7 @@ dependencies = [
 
 [[package]]
 name = "loopcast-capture"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "wasapi",
  "windows",
@@ -751,7 +751,7 @@ dependencies = [
 
 [[package]]
 name = "loopcast-crypto"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "chacha20poly1305",
  "getrandom",
@@ -763,7 +763,7 @@ dependencies = [
 
 [[package]]
 name = "loopcast-proto"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "mdns-sd"

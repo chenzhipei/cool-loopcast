@@ -26,7 +26,7 @@ Windows 没有自带的隔空播放（AirPlay）发送功能。cool-loopcast 是
 ## 下载和使用
 
 1. 到 [Releases](https://github.com/chenzhipei/cool-loopcast/releases) 下载最新的 `loopcast-…-windows-x64.zip`，解压到一个固定的位置。
-2. 双击 `loopcast-tray.exe`。
+2. 双击里面的 `loopcast-tray.exe`（压缩包里只有这一个程序）。不需要安装，但请先解压，不要在压缩包里直接双击。
    - 程序没有数字签名，Windows 可能提示"已保护你的电脑"。点"更多信息"，再点"仍要运行"。
    - 如果 Windows 防火墙弹窗，请允许它在专用网络上通信。HomePod 需要往电脑回传对时和重传请求（UDP 50610、50611 端口），被拦住就连不上。
 3. 任务栏右下角会出现一个圆点图标（可能收在"^"里）。它先扫描局域网几秒钟：
@@ -68,14 +68,14 @@ Windows 没有自带的隔空播放（AirPlay）发送功能。cool-loopcast 是
 
 ## 命令行版本
 
-压缩包里还有一个 `loopcast.exe`，是带命令行窗口的版本，主要用来排查问题：
+还有一个带命令行窗口的版本 `loopcast`，主要给开发和排查问题用。为了不让人弄混，下载包里不带它，需要的话从源码编译（见下一节），然后：
 
 ```
-loopcast discover            列出局域网里的 AirPlay 设备
-loopcast run                 和托盘程序做同样的事，状态打印在窗口里
-loopcast stream --to 卧室    推送，并且每两秒打印一行详细状态
-loopcast tone --to 卧室      让音箱响 5 秒提示音，用来确认能不能连上
-loopcast help                全部子命令和参数
+cargo run -- discover            列出局域网里的 AirPlay 设备
+cargo run -- run                 和托盘程序做同样的事，状态打印在窗口里
+cargo run -- stream --to 卧室    推送，并且每两秒打印一行详细状态
+cargo run -- tone --to 卧室      让音箱响 5 秒提示音，用来确认能不能连上
+cargo run -- help                全部子命令和参数
 ```
 
 ## 已知的问题和没有验证过的地方
@@ -102,7 +102,7 @@ cargo test --workspace
 cargo build --release
 ```
 
-编译出的程序在 `target\release\` 下：`loopcast-tray.exe` 和 `loopcast.exe`。
+编译出的程序在 `target\release\` 下：`loopcast-tray.exe`（托盘程序）和 `loopcast.exe`（命令行版本）。
 
 ## 它是怎么工作的
 
