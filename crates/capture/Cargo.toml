@@ -1,0 +1,20 @@
+[package]
+name = "loopcast-capture"
+description = "音频采集与处理：WASAPI loopback、重采样、漂移控制、缓冲、WAV 读写"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+default = ["wasapi"]
+# 调用 Windows 音频接口采集系统声音。关掉之后其余功能照常可用，采集会报"不支持"。
+wasapi = ["dep:wasapi", "dep:windows"]
+
+[dependencies]
+
+[target.'cfg(windows)'.dependencies]
+wasapi = { version = "0.26.0", optional = true }
+# 读写系统音量要直接调用 Windows 接口，wasapi 没有包装这一部分。
+# 版本必须和 wasapi 自己依赖的一致，两边用的才是同一套类型。
+windows = { version = "0.62.2", optional = true, features = ["Win32_Media_Audio", "Win32_Media_Audio_Endpoints", "Win32_System_Com", "Win32_System_Com_StructuredStorage", "Win32_System_Variant"] }

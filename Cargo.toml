@@ -1,0 +1,20 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/proto",
+    "crates/crypto",
+    "crates/airplay",
+    "crates/capture",
+    "apps/loopcast",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+# 重采样是整条链路里最吃 CPU 的一段，调试构建也给它开优化，
+# 这样 `cargo run` 出来的程序可以直接实时使用，相关测试也跑得快。
+[profile.dev.package.loopcast-capture]
+opt-level = 2

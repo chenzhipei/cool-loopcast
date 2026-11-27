@@ -1,0 +1,9 @@
+[package]
+name = "loopcast-proto"
+description = "AirPlay 2 发送端协议的纯计算部分：不开 socket、不起线程、不读时钟"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]

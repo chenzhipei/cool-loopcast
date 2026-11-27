@@ -1,0 +1,15 @@
+# Rust 构建产物
+/target/
+*.pdb
+
+# 运行日志（可能含设备标识，不入库）
+/logs/
+
+# 抓包和临时录音
+*.pcap
+*.pcapng
+*.wav
+/scratch/
+
+# Python 缓存
+__pycache__/

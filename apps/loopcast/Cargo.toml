@@ -1,0 +1,31 @@
+[package]
+name = "loopcast"
+description = "把 Windows 系统声音通过 AirPlay 2 实时流推送到 HomePod"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+# 包里有两个程序：命令行的 loopcast 和托盘的 loopcast-tray。cargo run 不指明时运行前者。
+default-run = "loopcast"
+
+[features]
+default = ["wasapi", "tray"]
+# 采集系统声音要调用 Windows 的音频接口。这一块如果编译不过，
+# 可以用 --no-default-features 关掉，其余子命令（包括 play）不受影响。
+wasapi = ["loopcast-capture/wasapi"]
+# 托盘程序 loopcast-tray 的界面。这一块如果编译不过，可以用
+# --no-default-features --features wasapi 关掉，命令行程序不受影响。
+tray = ["dep:tray-icon", "dep:windows"]
+
+[dependencies]
+loopcast-airplay = { path = "../../crates/airplay" }
+loopcast-capture = { path = "../../crates/capture", default-features = false }
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = { version = "0.27.0", optional = true }
+# 托盘程序要自己转发窗口消息、读本地时间、弹错误对话框。版本与 wasapi 用的一致。
+windows = { version = "0.62.2", optional = true, features = ["Win32_Foundation", "Win32_System_SystemInformation", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+# 测试里要把发出的音频包解密回来核对。
+loopcast-crypto = { path = "../../crates/crypto" }

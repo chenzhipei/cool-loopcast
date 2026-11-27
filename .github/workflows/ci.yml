@@ -1,0 +1,17 @@
+# 每次推送到 main 或提交合并请求时：在 Windows 上编译并跑测试。
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 更新 Rust
+        run: rustup update stable
+      - name: 编译并测试
+        run: cargo test --workspace --locked
