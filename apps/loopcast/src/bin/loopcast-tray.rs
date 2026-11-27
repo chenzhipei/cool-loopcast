@@ -8,7 +8,8 @@
 //!
 //! 界面部分只在 Windows 上、并且开启 `tray` 特性时才编译。
 //!
-//! 注意：界面部分无法在 Claude 的开发环境里编译或运行，只用替身库检查过类型。
+//! 注意：界面部分无法在 Claude 的开发环境里编译或运行，只用替身库检查过类型；
+//! 图标、菜单、扫描和选择音箱已在真机上验证（2026-11-27）。
 
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
@@ -264,27 +265,15 @@ mod app {
         }
     }
 
-    /// 画一个纯色圆点当图标：绿色在推送，黄色在连接、重试或扫描，灰色停着。
+    /// 托盘图标：喇叭加声波，底色跟着状态变。绿色在推送，黄色在连接、重试或扫描，灰色停着。
     fn icon(status: Status) -> Option<Icon> {
         const SIZE: u32 = 32;
-        let [red, green, blue] = match status {
+        let colour = match status {
             Status::Streaming => [46, 160, 67],
             Status::Connecting | Status::Retrying => [219, 154, 4],
             Status::TakenOver | Status::Paused | Status::Stopped => [128, 128, 128],
         };
-        let centre = SIZE as f32 / 2.0;
-        let mut rgba = Vec::with_capacity((SIZE * SIZE * 4) as usize);
-        for y in 0..SIZE {
-            for x in 0..SIZE {
-                let dx = x as f32 + 0.5 - centre;
-                let dy = y as f32 + 0.5 - centre;
-                let distance = (dx * dx + dy * dy).sqrt();
-                // 半径 14 的圆，边缘留一个像素的过渡。
-                let alpha = ((14.5 - distance).clamp(0.0, 1.0) * 255.0) as u8;
-                rgba.extend_from_slice(&[red, green, blue, alpha]);
-            }
-        }
-        Icon::from_rgba(rgba, SIZE, SIZE).ok()
+        Icon::from_rgba(loopcast::icon::render(SIZE, colour), SIZE, SIZE).ok()
     }
 
     fn toggle_text(status: Status) -> &'static str {
@@ -441,7 +430,16 @@ mod app {
             }
         };
         let log = Arc::new(LogFile::open());
-        log.line("托盘程序启动。");
+        log.line(&format!(
+            "托盘程序启动（版本 {}）。",
+            env!("CARGO_PKG_VERSION")
+        ));
+        // 开机自启登记的是程序文件的位置。程序被挪过地方的话，登记的还是旧位置，
+        // 开机时就找不到。所以每次启动都按现在的位置重新登记一遍。
+        // 调试版不这么做，免得开发时把自启指到 target 目录里去。
+        if !cfg!(debug_assertions) && autostart_enabled() && !set_autostart(true, &arguments) {
+            log.line("更新开机自启登记的位置失败。");
+        }
         // 没有命令行窗口，--wire-log 的内容也写进日志文件。
         if base.wire_log.is_some() {
             let log = log.clone();

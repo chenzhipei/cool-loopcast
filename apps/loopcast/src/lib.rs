@@ -1,6 +1,7 @@
 //! loopcast 应用层的公共部分。命令行程序（`loopcast`）和托盘程序（`loopcast-tray`）都用它。
 
 pub mod daily;
+pub mod icon;
 pub mod playback;
 pub mod sources;
 pub mod tone;

@@ -1,7 +1,7 @@
-# 推送形如 v0.1.0 的标签时：编译发布版，打成 zip，发到 GitHub Releases。
+# 推送形如 v0.1.2 的标签时：编译发布版，做成安装包，发到 GitHub Releases。
 #
-#   git tag v0.1.0
-#   git push origin v0.1.0
+#   git tag v0.1.2
+#   git push origin v0.1.2
 name: release
 
 on:
@@ -20,16 +20,20 @@ jobs:
         run: rustup update stable
       - name: 编译发布版
         run: cargo build --release --locked
-      - name: 打包
+      - name: 安装 Inno Setup
+        run: choco install innosetup --no-progress -y
+      - name: 制作安装包
         shell: pwsh
         run: |
-          $name = "loopcast-${{ github.ref_name }}-windows-x64"
-          New-Item -ItemType Directory $name | Out-Null
-          # 只放托盘程序：普通用户用不到命令行版本，放两个 exe 容易弄混。
-          Copy-Item target/release/loopcast-tray.exe, README.md, LICENSE $name
-          Compress-Archive -Path $name -DestinationPath "$name.zip"
+          # 安装包里只放托盘程序：普通用户用不到命令行版本。
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$version" installer\loopcast.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem installer\Output
       - name: 发布
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "${{ github.ref_name }}" "loopcast-${{ github.ref_name }}-windows-x64.zip" --title "${{ github.ref_name }}" --generate-notes
+        run: |
+          $version = "${{ github.ref_name }}".TrimStart("v")
+          gh release create "${{ github.ref_name }}" "installer/Output/loopcast-$version-setup.exe" --title "${{ github.ref_name }}" --generate-notes
